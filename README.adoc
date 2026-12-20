@@ -34,7 +34,45 @@ It is a UTF-8 text file with a line per link, with three tab separated columns:
 . the url (only absolute urls are supported, others are skipped with a warning)
 . the text of the link (markup removed, possibly empty)
 
-Reading these back is up to the user of this processor.
+Reading these back is up to the user of this processor. A minimal reader could look like this (see `JavadocLinks` in
+https://github.com/mihxil/math[mihxil-math] for a more complete one, with caching and lookup by `Method` or `Field`):
+
+[source,java]
+----
+record Link(String title, URI url) {}
+
+/**
+ * Reads the links of a class. The key of the result is the member ("" for the class itself,
+ * "name" for a field or enum constant, "name(type,type)" for a method).
+ */
+static Map<String, List<Link>> read(Class<?> type) throws IOException {
+    try (InputStream stream = type.getResourceAsStream("/META-INF/javadoc-links/" + type.getName() + ".links")) {
+        if (stream == null) {
+            return Map.of(); // no links in the Javadoc of this class
+        }
+        Map<String, List<Link>> result = new HashMap<>();
+        BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] columns = line.split("\t", 3);
+            if (columns.length < 2) {
+                continue;
+            }
+            String title = columns.length > 2 ? columns[2] : "";
+            result.computeIfAbsent(columns[0], k -> new ArrayList<>())
+                .add(new Link(title, URI.create(columns[1])));
+        }
+        return result;
+    }
+}
+
+// The links of the Javadoc of the class itself:
+read(Foo.class).getOrDefault("", List.of());
+// Of a field or enum constant:
+read(Foo.class).getOrDefault("SOME_CONSTANT", List.of());
+// Of a method: name and erased parameter types, with binary names for classes
+read(Foo.class).getOrDefault("bar(java.lang.String,int)", List.of());
+----
 
 == Releasing
 
