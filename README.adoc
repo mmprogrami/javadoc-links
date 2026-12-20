@@ -1,5 +1,7 @@
 = javadoc-links
 
+image:https://img.shields.io/maven-central/v/nl.mmprogrami/javadoc-links.svg[MavenCentral,link=https://central.sonatype.com/artifact/nl.mmprogrami/javadoc-links]
+
 A build time annotation processor that copies the `@see <a href="https://...">title</a>` links of the Javadoc of classes, fields,
 enum constants, constructors and methods to class path resources, so that they are available at runtime. Other Javadoc is not copied,
 so this stays small.
