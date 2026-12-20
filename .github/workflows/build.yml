@@ -29,24 +29,17 @@ jobs:
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
       - name: Cache Maven distribution
-        # Only the deploy needs the pinned Maven (see below), pull requests just use the Maven of the runner.
-        # setup-maven only downloads Maven if it is not in the tool cache, and Maven Central rate limits (429) these downloads
-        if: github.event_name != 'pull_request'
+        # The wrapper downloads Maven from Maven Central, which rate limits (429)
         uses: actions/cache@v6
         with:
-          path: ${{ runner.tool_cache }}/maven
-          key: maven-3.9.16-${{ runner.os }}-${{ runner.arch }}
-      - uses: stCarolas/setup-maven@v5
-        # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
-        if: github.event_name != 'pull_request'
-        with:
-          maven-version: 3.9.16
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Build and test
         if: github.event_name == 'pull_request'
-        run: mvn -B verify
+        run: ./mvnw -B verify
       - name: Build, test and deploy snapshot
         if: github.event_name != 'pull_request'
-        run: mvn -B -Pdeploy deploy
+        run: ./mvnw -B -Pdeploy deploy
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}

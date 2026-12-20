@@ -24,20 +24,16 @@ jobs:
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
       - name: Cache Maven distribution
-        # setup-maven only downloads Maven if it is not in the tool cache, and Maven Central rate limits (429) these downloads
+        # The wrapper downloads Maven from Maven Central, which rate limits (429)
         uses: actions/cache@v6
         with:
-          path: ${{ runner.tool_cache }}/maven
-          key: maven-3.9.16-${{ runner.os }}-${{ runner.arch }}
-      - uses: stCarolas/setup-maven@v5
-        # https://github.com/sonatype-nexus-community/central-publishing-maven-plugin/issues/2
-        with:
-          maven-version: 3.9.16
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Release
         run: |
           git config --global user.name 'github actions'
           git config --global user.email 'github@mmprogrami.nl'
-          mvn -Pdeploy --batch-mode -Darguments=-DskipTests release:prepare release:perform
+          ./mvnw -Pdeploy --batch-mode -Darguments=-DskipTests release:prepare release:perform
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
