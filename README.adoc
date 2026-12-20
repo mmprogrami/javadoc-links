@@ -1,0 +1,41 @@
+= javadoc-links
+
+A build time annotation processor that copies the `@see <a href="https://...">title</a>` links of the Javadoc of classes, fields,
+enum constants, constructors and methods to class path resources, so that they are available at runtime. Other Javadoc is not copied,
+so this stays small.
+
+== Usage
+
+Add it as an annotation processor (it is not needed at runtime):
+
+[source,xml]
+----
+<plugin>
+  <artifactId>maven-compiler-plugin</artifactId>
+  <configuration>
+    <annotationProcessorPaths>
+      <path>
+        <groupId>nl.mmprogrami</groupId>
+        <artifactId>javadoc-links</artifactId>
+        <version>0.1</version>
+      </path>
+    </annotationProcessorPaths>
+  </configuration>
+</plugin>
+----
+
+== Output
+
+For every class that has at least one such link, a resource `META-INF/javadoc-links/<binary class name>.links` is written.
+It is a UTF-8 text file with a line per link, with three tab separated columns:
+
+. the member the Javadoc belongs to: empty for the class itself, the name for a field or enum constant, and
+`name(type,type)` (erased types, binary names for classes) for a method or constructor (`<init>`)
+. the url (only absolute urls are supported, others are skipped with a warning)
+. the text of the link (markup removed, possibly empty)
+
+Reading these back is up to the user of this processor.
+
+== Releasing
+
+Like the other projects, using the `release` workflow, which runs `release:prepare` and `release:perform` (with the `deploy` profile) on a `<major>.<minor>-SNAPSHOT` branch.
