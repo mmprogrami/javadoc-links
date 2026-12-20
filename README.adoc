@@ -76,4 +76,6 @@ read(Foo.class).getOrDefault("bar(java.lang.String,int)", List.of());
 
 == Releasing
 
-Like the other projects, using the `release` workflow, which runs `release:prepare` and `release:perform` (with the `deploy` profile) on a `<major>.<minor>-SNAPSHOT` branch.
+Run the `release` workflow (`workflow_dispatch`) on `main`. It runs `release:prepare` and `release:perform` (with the `deploy` profile), which tags the
+release, publishes it to Maven Central, and moves `main` on to the next snapshot. Every push to `main` publishes a snapshot (the `build` workflow).
+There are no release branches.
